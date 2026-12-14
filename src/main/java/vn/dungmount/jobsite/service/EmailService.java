@@ -13,6 +13,7 @@ import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import vn.dungmount.jobsite.domain.event.JobAlertEmailEvent;
 
 @Service
 public class EmailService {
@@ -46,6 +47,24 @@ public class EmailService {
             this.javaMailSender.send(mimeMessage);
         } catch (MailException | MessagingException e) {
             System.out.println("ERROR SEND EMAIL: " + e);
+        }
+    }
+
+    public void sendEmailFromTemplateOrThrow(JobAlertEmailEvent event) {
+        Context context = new Context();
+        context.setVariable("jobs", event.getJobs());
+        context.setVariable("username", event.getUsername());
+        String content = templateEngine.process(event.getTemplateName(), context);
+
+        MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+        try {
+            MimeMessageHelper message = new MimeMessageHelper(mimeMessage, false, StandardCharsets.UTF_8.name());
+            message.setTo(event.getTo());
+            message.setSubject(event.getSubject());
+            message.setText(content, true);
+            javaMailSender.send(mimeMessage);
+        } catch (MailException | MessagingException e) {
+            throw new IllegalStateException("Failed to send job alert email to " + event.getTo(), e);
         }
     }
 
