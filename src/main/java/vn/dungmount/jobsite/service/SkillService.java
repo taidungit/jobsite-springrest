@@ -3,6 +3,8 @@ package vn.dungmount.jobsite.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.cache.annotation.CacheEvict;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -24,6 +26,7 @@ public class SkillService {
     public boolean existsByName(String name){
         return this.skillRepository.existsByName(name);
     }
+    @CacheEvict(value = {"jobs_v2", "job"}, allEntries = true)
     public Skill createSkill(Skill skill){
         return this.skillRepository.save(skill);
     }
@@ -34,6 +37,7 @@ public class SkillService {
     }
     else return null;
     }
+    @CacheEvict(value = {"jobs_v2", "job"}, allEntries = true)
     public Skill updateSkill(Skill skill){
       Skill currentSkill=this.getSkillById(skill.getId());
       
@@ -61,6 +65,7 @@ public class SkillService {
 
     }
 
+    @CacheEvict(value = {"jobs_v2", "job"}, allEntries = true)
     public void deleteSkill(long id) {
         // delete job (inside job_skill table)
         Optional<Skill> skillOptional = this.skillRepository.findById(id);

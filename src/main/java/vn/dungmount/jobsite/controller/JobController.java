@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,6 +22,7 @@ import jakarta.validation.Valid;
 import vn.dungmount.jobsite.domain.Job;
 import vn.dungmount.jobsite.domain.response.ResultPaginationDTO;
 import vn.dungmount.jobsite.domain.response.job.ResCreateJobDTO;
+import vn.dungmount.jobsite.domain.response.job.ResJobDTO;
 import vn.dungmount.jobsite.domain.response.job.ResUpdateJobDTO;
 import vn.dungmount.jobsite.service.JobService;
 import vn.dungmount.jobsite.util.annotation.ApiMessage;
@@ -67,19 +69,22 @@ public class JobController {
 
     @GetMapping("/jobs/{id}")
     @ApiMessage("Get a job by id")
-    public ResponseEntity<Job> getJobById( @PathVariable("id") Long id)throws IdInvalidException{
-        Optional<Job> currentJob=this.jobService.fetchJobById(id);
-        if(!currentJob.isPresent()){
+    public ResponseEntity<ResJobDTO> getJobById(@PathVariable("id") Long id)throws IdInvalidException{
+        ResJobDTO currentJob = this.jobService.fetchJobDTOById(id);
+        if(currentJob == null){
             throw new IdInvalidException("Khong tim thay job ");
         }
-        return ResponseEntity.ok(currentJob.get());
+        return ResponseEntity.ok(currentJob);
         
     }
 
     @GetMapping("/jobs")
     @ApiMessage("Get all jobs")
-    public ResponseEntity<ResultPaginationDTO> getAllJobs(@Filter Specification<Job> spec, Pageable pageable){
-        ResultPaginationDTO jobs=this.jobService.getAllJobs(spec,pageable);
+    public ResponseEntity<ResultPaginationDTO> getAllJobs(
+            @Filter Specification<Job> spec,
+            Pageable pageable,
+            @RequestParam(value = "filter", required = false) String filter) {
+        ResultPaginationDTO jobs=this.jobService.getAllJobs(spec, pageable, filter);
         return ResponseEntity.ok(jobs);
     }
     

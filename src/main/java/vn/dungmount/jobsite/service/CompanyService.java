@@ -3,6 +3,8 @@ package vn.dungmount.jobsite.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.cache.annotation.CacheEvict;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -30,6 +32,7 @@ public class CompanyService {
       }
         return null;
     }
+    @CacheEvict(value = {"jobs_v2", "job"}, allEntries = true)
     public Company createCompany(Company company) {
       return this.companyRepository.save(company);
     }
@@ -46,6 +49,7 @@ public class CompanyService {
         rs.setResult(pageCompany.getContent());
         return rs;
     }
+    @CacheEvict(value = {"jobs_v2", "job"}, allEntries = true)
     public Company updateCompany(Company company){
       Company update=this.getCompanyById(company.getId());
       if(update!=null){
@@ -57,6 +61,7 @@ public class CompanyService {
       }
       return update;
     }
+    @CacheEvict(value = {"jobs_v2", "job"}, allEntries = true)
     public void deleteCompany(Long id){
       Optional<Company>optional=this.companyRepository.findById(id);
       if(optional.isPresent()){
